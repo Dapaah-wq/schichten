@@ -39,6 +39,16 @@
   if (!Array.isArray(D.einst.laengen) || !D.einst.laengen.length) D.einst.laengen = L.einst.laengen;
   if (!Array.isArray(D.einst.starts)) D.einst.starts = L.einst.starts; D.zeitraeume = D.zeitraeume || []; D.schichten = D.schichten || [];
   function save() { localStorage.setItem(KEY, JSON.stringify(D)); }
+  // Augen-Knopf: Beträge verbergen (zum Vorzeigen), merkt sich die Wahl
+  R.verbergen = localStorage.getItem('schichten-auge') === 'zu';
+  document.body.classList.toggle('versteckt', R.verbergen);
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-auge]')) return;
+    R.verbergen = !R.verbergen;
+    localStorage.setItem('schichten-auge', R.verbergen ? 'zu' : 'auf');
+    document.body.classList.toggle('versteckt', R.verbergen);
+    render();
+  });
 
   let heute = new Date();
   const S = { v: 'plan', jahr: heute.getFullYear(), monat: heute.getMonth() + 1, geld: 'brutto', mitGeplant: false, wasWaere: null, vBis: 'monat', vDatum: null };
@@ -65,7 +75,7 @@
   const praefix = () => S.jahr + '-' + String(S.monat).padStart(2, '0');
   function tageImMonat() { const n = new Date(S.jahr, S.monat, 0).getDate(); return Array.from({ length: n }, (_, i) => praefix() + '-' + String(i + 1).padStart(2, '0')); }
   function monatNav(cb) {
-    return `<div class="monat-kopf"><button class="pfeil" data-m="-1" aria-label="Vormonat">‹</button><h1>${monatTitel()}</h1><button class="pfeil" data-m="1" aria-label="Nächster Monat">›</button></div>`;
+    return `<div class="monat-kopf"><button class="pfeil" data-m="-1" aria-label="Vormonat">‹</button><h1>${monatTitel()}</h1><button class="pfeil" data-m="1" aria-label="Nächster Monat">›</button><button class="pfeil auge${R.verbergen ? ' zu' : ''}" data-auge aria-label="${R.verbergen ? 'Beträge zeigen' : 'Beträge verbergen'}">${R.verbergen ? '🙈' : '👁'}</button></div>`;
   }
   function bindMonat(root) {
     $$('[data-m]', root).forEach(b => b.onclick = () => {
@@ -548,9 +558,12 @@
     const N = R.nettoMonat(Sx, D.einst);
     return { brutto: Sx.bruttoPfl + Sx.bruttoFrei, pN, netto: N.netto, hinweise: N.hinweise };
   }
+  function spielLeer() {
+    return { zeigen: false, lohn: null, lohnArt: 'brutto', schichten: null, std: null, pAnz: null, pBetrag: null, pArt: 'brutto', extra: false };
+  }
   function spielHtml() {
     const basis = spielVorlage();
-    if (!S.spiel) S.spiel = Object.assign({ zeigen: false }, basis);
+    if (!S.spiel) S.spiel = spielLeer(); // startet leer; Knopf „Aus meinem Plan“ füllt aus
     const x = S.spiel;
     // Werte, die nur aus dem Plan kommen, immer aktuell halten
     Object.assign(x, { extraPfl: basis.extraPfl, zFrei: basis.zFrei, spFrei: basis.spFrei, titel: basis.titel });
@@ -569,9 +582,9 @@
     }
     return `<div class="spiel" id="spiel">
       <div class="spiel-kopf"><b>Ausprobieren</b><span class="spiel-marke">nur Rechnen</span></div>
-      <p class="klein" style="margin:4px 0 6px">Ändert nichts an deinem Plan. Vorausgefüllt mit deinem Plan (${esc(x.titel)}).</p>
+      <p class="klein" style="margin:4px 0 6px">Ändert nichts an deinem Plan. Startet leer – „Aus meinem Plan“ holt die Zahlen von ${esc(x.titel)}.</p>
       <div class="zwei">
-        <label class="f"><span>€ pro Stunde</span><input type="text" inputmode="decimal" data-k="lohn" data-t="num"></label>
+        <label class="f"><span>€ pro Stunde</span><input type="text" inputmode="decimal" data-k="lohn" data-t="num" placeholder="eintippen"></label>
         <label class="f"><span>Stundenlohn ist</span>${seg('lohnArt', [['brutto', 'Brutto'], ['netto', 'Netto']], 'voll')}</label>
       </div>
       <div class="zwei">
@@ -584,7 +597,8 @@
         <label class="f"><span>Pauschale ist</span>${seg('pArt', [['brutto', 'Brutto'], ['netto', 'Netto']], 'voll')}</label>
       </div>
       ${extraSumme ? `<label class="check"><input type="checkbox" data-k="extra"> Zuschläge und Spesen aus dem Plan mitrechnen (${E(extraSumme)})</label>` : ''}
-      <div class="reihe"><button class="btn btn-main" id="spielGo">Ausrechnen</button><button class="btn" id="spielReset">Zurück auf meinen Plan</button></div>
+      <div class="reihe"><button class="btn btn-main" id="spielGo">Ausrechnen</button></div>
+      <div class="reihe" style="margin-top:8px"><button class="btn" id="spielPlan">Aus meinem Plan</button><button class="btn" id="spielReset">Alles leeren</button></div>
       ${erg}
     </div>`;
   }
@@ -645,7 +659,8 @@
     const los = () => { document.activeElement && document.activeElement.blur(); S.spiel.zeigen = true; renderGeld(); setTimeout(() => { const e = $('#spiel .spiel-erg'); e && e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30); };
     $('#spielGo').onclick = los;
     $$('input', sp).forEach(i => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') los(); }));
-    $('#spielReset').onclick = () => { S.spiel = null; renderGeld(); toast('Zurück auf deinem Plan'); };
+    $('#spielReset').onclick = () => { S.spiel = spielLeer(); renderGeld(); toast('Alles auf 0'); };
+    $('#spielPlan').onclick = () => { S.spiel = Object.assign({ zeigen: false }, spielVorlage()); renderGeld(); toast('Zahlen aus deinem Plan geholt'); };
     const ze = $('#zuEinst'); if (ze) ze.onclick = (e) => { e.preventDefault(); S.v = 'einst'; render(); setTimeout(() => $('#netto-block') && $('#netto-block').scrollIntoView(), 50); };
     $('#pdf').onclick = drucken;
     $('#ics2').onclick = icsExport;

@@ -371,7 +371,8 @@
     return { netto, detail, hinweise: hin };
   };
 
-  R.euro = function (n) { return (Math.round((n || 0) * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
+  R.verbergen = false;
+  R.euro = function (n) { if (R.verbergen) return '••• €'; return (Math.round((n || 0) * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
   R.std = function (n) { return (Math.round((n || 0) * 100) / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 }); };
 
   G.R = R;
