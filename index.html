@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schichten">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css?v=7">
+<title>Schichten</title>
+</head>
+<body>
+<main id="app">
+  <section id="v-plan" class="view on"></section>
+  <section id="v-geld" class="view"></section>
+  <section id="v-zeit" class="view"></section>
+  <section id="v-einst" class="view"></section>
+</main>
+
+<nav class="tabs">
+  <button data-v="plan" class="on"><span class="ti">▦</span>Plan</button>
+  <button data-v="geld"><span class="ti">€</span>Verdienst</button>
+  <button data-v="zeit"><span class="ti">⇥</span>Zeiträume</button>
+  <button data-v="einst"><span class="ti">⚙︎</span>Einstellungen</button>
+</nav>
+
+<div id="sheet" class="sheet-bg" hidden><div class="sheet" role="dialog" aria-modal="true"><div id="sheetIn"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+<section id="seite" class="seite" hidden></section>
+
+<script src="rechnen.js?v=7"></script>
+<script src="app.js?v=7"></script>
+</body>
+</html>
