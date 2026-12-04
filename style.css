@@ -28,7 +28,8 @@ h2{font-size:17px;margin:18px 0 8px;font-weight:650}
 .monat-kopf{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
 .monat-kopf h1{margin:0;font-size:20px;text-align:center;flex:1}
 .auge{margin-left:6px;font-size:18px}.auge.zu{background:#1d1d1f;border-color:#1d1d1f}
-body.versteckt input[inputmode="decimal"]:not(:focus){filter:blur(6px)}
+body.versteckt input[data-k="stundenlohn"]:not(:focus),body.versteckt input[data-k="lohn"]:not(:focus),body.versteckt input[data-k="pauschal"]:not(:focus),body.versteckt input[data-k="pBetrag"]:not(:focus),body.versteckt input[data-k="spesen"]:not(:focus),body.versteckt input[data-k="nettoStunde"]:not(:focus),body.versteckt input[data-k="freibetrag"]:not(:focus){filter:blur(6px)}
+.seiten-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px}.seiten-kopf h1{margin:0}
 .pfeil{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
 
 .kurz{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}

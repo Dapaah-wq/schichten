@@ -1,6 +1,6 @@
 // Offline-Speicher: App-Dateien werden auf dem Gerät gehalten
-const CACHE = 'schichten-v8';
-const FILES = ['./', 'index.html', 'style.css?v=8', 'rechnen.js?v=8', 'app.js?v=8', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
+const CACHE = 'schichten-v9';
+const FILES = ['./', 'index.html', 'style.css?v=9', 'rechnen.js?v=9', 'app.js?v=9', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

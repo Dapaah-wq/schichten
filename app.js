@@ -74,8 +74,10 @@
   const monatTitel = () => MON[S.monat - 1] + ' ' + S.jahr;
   const praefix = () => S.jahr + '-' + String(S.monat).padStart(2, '0');
   function tageImMonat() { const n = new Date(S.jahr, S.monat, 0).getDate(); return Array.from({ length: n }, (_, i) => praefix() + '-' + String(i + 1).padStart(2, '0')); }
-  function monatNav(cb) {
-    return `<div class="monat-kopf"><button class="pfeil" data-m="-1" aria-label="Vormonat">‹</button><h1>${monatTitel()}</h1><button class="pfeil" data-m="1" aria-label="Nächster Monat">›</button><button class="pfeil auge${R.verbergen ? ' zu' : ''}" data-auge aria-label="${R.verbergen ? 'Beträge zeigen' : 'Beträge verbergen'}">${R.verbergen ? '🙈' : '👁'}</button></div>`;
+  const augeKnopf = () => `<button class="pfeil auge${R.verbergen ? ' zu' : ''}" data-auge aria-label="${R.verbergen ? 'Beträge zeigen' : 'Beträge verbergen'}">${R.verbergen ? '🙈' : '👁'}</button>`;
+  const seitenKopf = (t) => `<div class="seiten-kopf"><h1>${t}</h1>${augeKnopf()}</div>`;
+  function monatNav(mitAuge) {
+    return `<div class="monat-kopf"><button class="pfeil" data-m="-1" aria-label="Vormonat">‹</button><h1>${monatTitel()}</h1><button class="pfeil" data-m="1" aria-label="Nächster Monat">›</button>${mitAuge ? augeKnopf() : ''}</div>`;
   }
   function bindMonat(root) {
     $$('[data-m]', root).forEach(b => b.onclick = () => {
@@ -249,7 +251,7 @@
   function renderPlan() {
     const v = $('#v-plan'), M = R.monat(S.jahr, S.monat, D);
     const bl = D.einst.bundesland, hIso = R.iso(heute);
-    let html = monatNav() + `<div class="kurz">
+    let html = monatNav(true) + `<div class="kurz">
       <div class="kz"><b>${M.tageAnz}</b><span>Tage gearbeitet</span></div>
       <div class="kz"><b>${STD(M.stunden + M.pauschalStd)}</b><span>Stunden</span></div>
       <div class="kz"><b>${M.tageGeplant.size}</b><span>Tage geplant</span></div></div>
@@ -641,7 +643,7 @@
     }
 
 
-    v.innerHTML = `<div class="reihe" style="justify-content:space-between;margin:4px 0 12px"><h1 style="margin:0">Verdienst</h1>${seg('geld', [['brutto', 'Brutto'], ['netto', 'Netto']])}</div>
+    v.innerHTML = `<div class="reihe" style="justify-content:space-between;margin:4px 0 12px"><h1 style="margin:0">Verdienst</h1><div style="display:flex;align-items:center">${seg('geld', [['brutto', 'Brutto'], ['netto', 'Netto']])}${augeKnopf()}</div></div>
       ${oben().ohneLohn ? lohnFehlt(oben().ohneLohn) : ''}
       ${vorschauHtml()}
       <h2>Details nach Monat</h2>` + monatNav() + `
@@ -681,7 +683,7 @@
   function renderZeit() {
     const v = $('#v-zeit');
     const l = D.zeitraeume.slice().sort((a, b) => (b.von || '').localeCompare(a.von || ''));
-    v.innerHTML = `<h1>Zeiträume und Regeln</h1>
+    v.innerHTML = seitenKopf('Zeiträume und Regeln') + `
       <p class="soft klein" style="margin-top:-6px">Leg fest, was von wann bis wann gilt: Schichtzeiten, Stundenlohn, Zuschläge, Spesen, Pauschalen, Überstunden. Zeiträume dürfen sich überlappen.</p>
       <button class="btn btn-main voll" id="neuZ" style="margin-bottom:12px">+ Zeitraum anlegen</button>
       ${l.length ? l.map(z => `<div class="card zr" data-z="${z.id}"><div class="titel">${esc(z.name || 'Zeitraum')}</div><div class="klein">${dKurz(z.von) || 'offen'} – ${dKurz(z.bis) || 'offen'}</div><div class="det">${esc(zrText(z))}</div></div>`).join('')
@@ -761,7 +763,7 @@
   function renderEinst() {
     const v = $('#v-einst'), e = D.einst, st = e.steuer;
     const opt = (l, cur) => l.map(([val, t]) => `<option value="${val}" ${String(cur ?? '') === String(val) ? 'selected' : ''}>${t}</option>`).join('');
-    v.innerHTML = `<h1>Einstellungen</h1>
+    v.innerHTML = seitenKopf('Einstellungen') + `
       <div class="card">
         <label class="f" style="margin-top:0"><span>Standard-Stundenlohn (€)</span><input type="text" inputmode="decimal" data-k="stundenlohn" data-t="num" placeholder="z. B. 18,50"></label>
         <label class="f"><span>Der Stundenlohn ist</span>${seg('lohnArt', [['brutto', 'Brutto'], ['netto', 'Netto']], 'voll')}</label>
